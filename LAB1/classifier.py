@@ -5,7 +5,7 @@ from SignalGenerator import SignalGenerator
 import numpy as np
 import sys
 import matplotlib.pyplot as plt
-from tqdm import tqdm
+# from tqdm import tqdm
 
 try:
     assert sys.version_info >= (3,0)
@@ -80,7 +80,6 @@ class Classifier():
             self.y_n[idx] = gen_melody[idx * self.K : self.K * (idx + 1)]
 
     def single_tone_classifier(self, gen_melody):
-        self.get_K(gen_melody)
         if self.single_matrix is None:  # Calculate H matrix only once
             self.H_matrix_single_tone()
         self.split_melody(gen_melody)
@@ -88,7 +87,6 @@ class Classifier():
         self.get_coefs(self.j_hat)
 
     def three_tone_classifier(self, gen_melody):
-        self.get_K(gen_melody)
         if self.three_matrix is None: # Calculate H matrix only once
             self.H_matrix_three_tone()
         self.split_melody(gen_melody)
@@ -117,7 +115,7 @@ class Classifier():
 
     def monte_carlo_sim(self, tone, classifier_type):
         self.misclass_ratio = []
-        for snr in tqdm(cl.snr_list):
+        for snr in cl.snr_list:
             nr_MC_runs = 0
             nr_misclass = 0
             while nr_misclass < 50 and nr_MC_runs < 1000:
