@@ -5,7 +5,7 @@ from SignalGenerator import SignalGenerator
 import numpy as np
 import sys
 import matplotlib.pyplot as plt
-# from tqdm import tqdm
+from tqdm import tqdm
 
 try:
     assert sys.version_info >= (3,0)
@@ -17,7 +17,7 @@ except AssertionError:
 class Classifier():
     def __init__(self):
         self.sg = SignalGenerator()
-        self.snr_list = range(-50, -10, 1)
+        self.snr_list = range(-50, -10, 6)
         self.nr_notes = 12
         self.fs = 8820 # Hz
         self.pitch_mismatches = [0.975, 1.025]
@@ -115,10 +115,10 @@ class Classifier():
 
     def monte_carlo_sim(self, tone, classifier_type):
         self.misclass_ratio = []
-        for snr in cl.snr_list:
+        for snr in tqdm(cl.snr_list):
             nr_MC_runs = 0
             nr_misclass = 0
-            while nr_misclass < 50 and nr_MC_runs < 1000:
+            while nr_misclass < 50:
                 gen_melody, idx, mismatch = self.sg.generate_random_melody(snr, tone)  # generate a random melody, with SNR 100 dB
                 if self.K is None:
                     self.get_K(gen_melody)
@@ -134,22 +134,35 @@ class Classifier():
                     nr_misclass += 1
                 
                 nr_MC_runs += 1
+
+                if nr_MC_runs > 3000:
+                    break
             
             self.misclass_ratio.append(nr_misclass/nr_MC_runs)
 
 
 if __name__ == "__main__":
     cl = Classifier()
+
     cl.monte_carlo_sim(1, 1)
     plt.plot(cl.snr_list, cl.misclass_ratio, label="1-Tone Classifier on 1-Tone Melody")
+    print("Last misclassification ratio - Tone 1, Classifier 1: ", cl.misclass_ratio[-1])
+
     cl.monte_carlo_sim(1, 3)
     plt.plot(cl.snr_list, cl.misclass_ratio, label="3-Tone Classifier on 1-Tone Melody")
+    print("Last misclassification ratio - Tone 1, Classifier 3: ", cl.misclass_ratio[-1])
+
     cl.monte_carlo_sim(3, 1)
     plt.plot(cl.snr_list, cl.misclass_ratio, label="1-Tone Classifier on 3-Tone Melody")
+    print("Last misclassification ratio - Tone 3, Classifier 1: ", cl.misclass_ratio[-1])
+
     cl.monte_carlo_sim(3, 3)
     plt.plot(cl.snr_list, cl.misclass_ratio, label="3-Tone Classifier on 3-Tone Melody")
+    print("Last misclassification ratio - Tone 3, Classifier 3: ", cl.misclass_ratio[-1])
+
     plt.legend()
     plt.ylabel("Misclassification error")
     plt.xlabel("SNR")
     plt.savefig("lab1_MC.png")
     plt.show()
+
