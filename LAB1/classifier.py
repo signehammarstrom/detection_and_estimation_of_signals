@@ -135,7 +135,7 @@ class Classifier():
                 
                 nr_MC_runs += 1
 
-                if nr_MC_runs > 3000:
+                if nr_MC_runs > 7000:
                     break
             
             self.misclass_ratio.append(nr_misclass/nr_MC_runs)
@@ -163,6 +163,6 @@ if __name__ == "__main__":
     plt.legend()
     plt.ylabel("Misclassification error")
     plt.xlabel("SNR")
-    plt.savefig("lab1_MC.png")
+    plt.savefig("lab1_MC_test.png")
     plt.show()
 
